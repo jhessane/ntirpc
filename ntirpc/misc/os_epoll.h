@@ -2,7 +2,7 @@
 #ifndef NTIRPC_OS_EPOLL_H
 #define NTIRPC_OS_EPOLL_H
 
-#if defined(__linux__)
+#if defined(__linux__) || defined(__sun)
 #include <sys/epoll.h>
 #else
 /* epoll <-> kevent shim by Boaz Harrosh */

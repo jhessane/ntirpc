@@ -1012,8 +1012,8 @@ rpcb_rmtcall(const struct netconfig *nconf, /* Netconfig structure */
  * Gets the time on the remote host.
  * Returns 1 if succeeds else 0.
  */
-int
-boolrpcb_gettime(const char *host, time_t *timep)
+bool
+rpcb_gettime(const char *host, time_t *timep)
 {
 	CLIENT *client = NULL;
 	struct clnt_req *cc;

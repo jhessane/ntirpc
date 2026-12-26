@@ -44,6 +44,7 @@
 
 #include "config.h"
 #include <sys/cdefs.h>
+#include <misc/portable.h>
 
 #include <stdint.h>
 #include <sys/types.h>

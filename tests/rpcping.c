@@ -81,7 +81,12 @@ get_conn_fd(const char *host, int hbport)
 	struct addrinfo *res, *fr;
 	int r, fd = 0;
 
-	r = getaddrinfo(host, NULL, NULL, &res);
+	struct addrinfo hints;
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_socktype = SOCK_STREAM;
+
+	r = getaddrinfo(host, NULL, &hints, &res);
 	if (r) {
 		return 0;
 	}

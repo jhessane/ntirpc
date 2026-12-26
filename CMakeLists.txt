@@ -253,6 +253,7 @@ endif(MSVC)
 include_directories(BEFORE
   "${PROJECT_BINARY_DIR}"
   "${NTIRPC_BASE_DIR}/ntirpc/"
+  "${NTIRPC_BASE_DIR}/compat/"
   "${EXTRA_INCLUDE_DIR}"
 )
 

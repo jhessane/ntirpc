@@ -28,6 +28,9 @@
 #include <sys/cdefs.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#ifdef __sun
+#include <alloca.h>
+#endif /* __sun */
 #include <sys/param.h>
 #include <sys/poll.h>
 
@@ -70,6 +73,10 @@
 #include "svc_ioq.h"
 #ifdef USE_TLS
 #include "tls.h"
+#endif
+
+#ifndef MSG_MORE	/* Linux-only hint */
+#define MSG_MORE 0
 #endif
 
 #define LAST_FRAG ((u_int32_t)(1 << 31))
@@ -942,11 +949,12 @@ void svc_ioq_write(SVCXPRT *xprt)
 	while (atomic_postset_uint16_t_bits(&xprt->xp_flags,
 				SVC_XPRT_FLAG_IOQ_WRITING)
 		       & SVC_XPRT_FLAG_IOQ_WRITING) {
-		if(__svc_params->tcp_zerocopy_enabled) {
+#if HAVE_TCP_ZEROCOPY
+		if (__svc_params->tcp_zerocopy_enabled)
 			sched_yield();
-		} else {
+		else
+#endif
 			nanosleep(&ts, NULL);
-		}
 		if (xprt->xp_flags & SVC_XPRT_FLAG_DESTROYED) {
 			struct poolq_entry *ent;
 

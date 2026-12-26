@@ -96,6 +96,8 @@ static struct sgl_limits {
 /* XXX */
 #elif defined(__APPLE__)
 #include <sys/_endian.h>
+#elif defined(__sun)
+#include <misc/portable.h>	/* BYTE_ORDER */
 #else
 #include <sys/endian.h>
 #endif

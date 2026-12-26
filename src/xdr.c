@@ -50,8 +50,10 @@
 #include <rpc/rpc.h>
 #include "rpc_com.h"
 
+#ifndef __sun	/* already in illumos <sys/types.h> */
 typedef quad_t longlong_t;	/* ANSI long long type */
 typedef u_quad_t u_longlong_t;	/* ANSI unsigned long long type */
+#endif
 
 /*
  * for cleanup

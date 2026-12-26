@@ -5,6 +5,10 @@ add_definitions(
   -D_GNU_SOURCE
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+  add_definitions(-D_XOPEN_SOURCE=600 -D__EXTENSIONS__)
+endif()
+
 ########### next target ###############
 
 SET(ntirpc_common_SRCS
@@ -148,9 +152,18 @@ if(USE_LTTNG)
 target_link_libraries(ntirpc ntirpc_lttng)
 endif(USE_LTTNG)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+  # illumos' linker takes a mapfile with -M not w/ --version-script
+  set(NTIRPC_MAP_FLAG "-Wl,-M,${PROJECT_BINARY_DIR}/libntirpc.map")
+  target_link_libraries(ntirpc socket nsl)
+  include(illumos-map.cmake)
+else()
+  set(NTIRPC_MAP_FLAG "-Wl,--version-script=${PROJECT_BINARY_DIR}/libntirpc.map")
+endif()
+
 # set library version and symbol namespace(s) from gen'd map file
 set_target_properties(ntirpc PROPERTIES LINK_FLAGS
-	"-Wl,--version-script=${PROJECT_BINARY_DIR}/libntirpc.map"
+  "${NTIRPC_MAP_FLAG}"
   VERSION ${NTIRPC_VERSION}
   SOVERSION "${NTIRPC_MAJOR_VERSION}${NTIRPC_MINOR_VERSION}"
   )

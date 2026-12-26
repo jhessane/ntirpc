@@ -43,6 +43,9 @@
 #endif /* VSOCK */
 #include <sys/types.h>
 #include <sys/param.h>
+#ifdef __sun
+#include <sys/sysmacros.h>
+#endif /* __sun */
 #include <sys/poll.h>
 
 #include <sys/un.h>

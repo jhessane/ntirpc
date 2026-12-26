@@ -40,6 +40,10 @@
 #include "config.h"
 
 #include <sys/types.h>
+#ifdef __sun
+#include <limits.h>
+#include <sys/sysmacros.h>
+#endif /* __sun */
 #if !defined(_WIN32)
 #include <netinet/in.h>
 #include <err.h>
@@ -66,18 +70,18 @@
 #define WORK_POOL_STACK_SIZE MAX(1 * 1024 * 1024, PTHREAD_STACK_MIN)
 #define WORK_POOL_TIMEOUT_MS (31 /* seconds (prime) */ * 1000)
 
-/* forward declaration in lieu of moving code, was inline */
+	/* forward declaration in lieu of moving code, was inline */
 
-static int work_pool_spawn(struct work_pool *pool);
+	static int work_pool_spawn(struct work_pool *pool);
 
-int
-work_pool_init(struct work_pool *pool, const char *name,
-		struct work_pool_params *params)
-{
-	int rc;
+	int
+	work_pool_init(struct work_pool *pool, const char *name,
+			struct work_pool_params *params)
+	{
+		int rc;
 
-	memset(pool, 0, sizeof(*pool));
-	poolq_head_setup(&pool->pqh);
+		memset(pool, 0, sizeof(*pool));
+		poolq_head_setup(&pool->pqh);
 	TAILQ_INIT(&pool->wptqh);
 
 	pool->timeout_ms = WORK_POOL_TIMEOUT_MS;

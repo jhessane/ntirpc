@@ -1,6 +1,15 @@
 #ifndef _NETCONFIG_H_
 #define _NETCONFIG_H_
 
+#ifdef __sun
+#include <sys/netconfig.h>
+
+#define ENV_NETCONFIG_OVERRIDE "NETCONFIG_OVERRIDE"
+
+#define NC_VSOCK "vsock"
+
+#else
+
 #if defined(__linux__)
 #include <features.h>
 #endif
@@ -100,4 +109,6 @@ extern void nc_perror(const char *);
 extern char *nc_sperror(void);
 
 __END_DECLS
+
+#endif				/* __sun */
 #endif				/* _NETCONFIG_H_ */

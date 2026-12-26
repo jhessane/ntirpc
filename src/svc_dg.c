@@ -49,6 +49,9 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/param.h>
+#ifdef __sun
+#include <sys/sysmacros.h>	/* MIN */
+#endif
 #include <sys/poll.h>
 #include <rpc/types.h>
 #include <misc/portable.h>
@@ -656,14 +659,14 @@ svc_dg_enable_pktinfo(int fd, const struct __rpc_sockinfo *si)
 
 	switch (si->si_af) {
 	case AF_INET:
-		(void)setsockopt(fd, SOL_IP, IP_PKTINFO, &on, sizeof(on));
+		(void)setsockopt(fd, IPPROTO_IP, IP_PKTINFO, &on, sizeof(on));
 		break;
 
 	case AF_INET6:
-		(void)setsockopt(fd, SOL_IP, IP_PKTINFO, &on, sizeof(on));
-		(void)setsockopt(fd, SOL_IPV6, IPV6_RECVPKTINFO,
+		(void)setsockopt(fd, IPPROTO_IP, IP_PKTINFO, &on, sizeof(on));
+		(void)setsockopt(fd, IPPROTO_IPV6, IPV6_RECVPKTINFO,
 				 &on, sizeof(on));
-		(void)setsockopt(fd, SOL_IPV6, IPV6_V6ONLY,
+		(void)setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY,
 				 &off, sizeof(off));
 		break;
 	}
@@ -672,7 +675,7 @@ svc_dg_enable_pktinfo(int fd, const struct __rpc_sockinfo *si)
 static int
 svc_dg_store_in_pktinfo(struct cmsghdr *cmsg, SVCXPRT *xprt)
 {
-	if (cmsg->cmsg_level == SOL_IP &&
+	if (cmsg->cmsg_level == IPPROTO_IP &&
 	    cmsg->cmsg_type == IP_PKTINFO &&
 	    cmsg->cmsg_len >= CMSG_LEN(sizeof(struct in_pktinfo))) {
 		struct in_pktinfo *ip = (struct in_pktinfo *) CMSG_DATA(cmsg);
@@ -693,7 +696,7 @@ svc_dg_store_in_pktinfo(struct cmsghdr *cmsg, SVCXPRT *xprt)
 static int
 svc_dg_store_in6_pktinfo(struct cmsghdr *cmsg, SVCXPRT *xprt)
 {
-	if (cmsg->cmsg_level == SOL_IPV6 &&
+	if (cmsg->cmsg_level == IPPROTO_IPV6 &&
 	    cmsg->cmsg_type == IPV6_PKTINFO &&
 	    cmsg->cmsg_len >= CMSG_LEN(sizeof(struct in6_pktinfo))) {
 		struct in6_pktinfo *ip = (struct in6_pktinfo *) CMSG_DATA(cmsg);

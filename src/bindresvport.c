@@ -57,7 +57,7 @@ bindresvport(int sd, struct sockaddr_in *sin)
 	return bindresvport_sa(sd, (struct sockaddr *)sin);
 }
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__sun)
 
 #define STARTPORT 600
 #define LOWPORT 512

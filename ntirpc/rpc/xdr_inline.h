@@ -49,6 +49,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef __sun
+#include <limits.h>
+#endif /* __sun */
+
 #include <rpc/types.h>
 #include <rpc/xdr.h>
 

@@ -85,6 +85,21 @@ struct iovec {
 
 #endif
 
+#ifdef __sun
+
+#define __BEGIN_DECLS
+#define __END_DECLS
+
+typedef uint8_t  u_int8_t;
+typedef uint16_t u_int16_t;
+typedef uint32_t u_int32_t;
+typedef uint64_t u_int64_t;
+typedef unsigned long long u_quad_t;
+/* illumos has its own quad_t: a struct used by UFS */
+#define quad_t long long
+
+#endif /* __sun */
+
 typedef int32_t bool_t;
 typedef int32_t enum_t;
 

@@ -50,6 +50,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
+#include <netdb.h>
 
 #include <rpc/types.h>
 #include <misc/portable.h>

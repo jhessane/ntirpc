@@ -60,11 +60,12 @@ void warnx(const char *fmt, ...);
 #define PtrToUlong(addr) ((unsigned long)(addr))
 #endif				/* !_WIN32 */
 
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined( __sun)
 #include <time.h>
 #define CLOCK_REALTIME_FAST CLOCK_REALTIME
 #define CLOCK_MONOTONIC_FAST CLOCK_MONOTONIC
 #endif
+
 
 #if !defined(CACHE_LINE_SIZE)
 #if defined(__PPC64__)
@@ -98,6 +99,22 @@ void warnx(const char *fmt, ...);
 #define bswap_16(x)     bswap16((x))
 #define bswap_32(x)     bswap32((x))
 #define bswap_64(x)     bswap64((x))
+
+#elif defined(__sun)
+#include <sys/byteorder.h>
+/* without these, "#if BYTE_ORDER == BIG_ENDIAN" is true everywhere */
+#ifndef BYTE_ORDER
+#define LITTLE_ENDIAN 1234
+#define BIG_ENDIAN 4321
+#ifdef _BIG_ENDIAN
+#define BYTE_ORDER BIG_ENDIAN
+#else
+#define BYTE_ORDER LITTLE_ENDIAN
+#endif
+#endif
+#define bswap_16(x) BSWAP_16(x)
+#define bswap_32(x) BSWAP_32(x)
+#define bswap_64(x) BSWAP_64(x)
 
 #else
 
