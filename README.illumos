@@ -4,5 +4,5 @@ Needs liburcu.
 
 To build:
 
-$ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUSE_GSS=OFF -DUSE_MONITORING=OFF 
+$ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUSE_GSS=ON -DUSE_MONITORING=OFF 
 $ cmake --build build  

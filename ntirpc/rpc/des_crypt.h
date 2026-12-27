@@ -44,7 +44,9 @@
 #ifndef _DES_DES_CRYPT_H
 #define _DES_DES_CRYPT_H
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <rpc/rpc.h>
 
 #define DES_MAXDATA 8192	/* max bytes encrypted in one call */

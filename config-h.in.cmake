@@ -10,6 +10,8 @@
 #cmakedefine _MSPAC_SUPPORT 1
 #cmakedefine HAVE_STDBOOL_H 1
 #cmakedefine HAVE_KRB5 1
+#cmakedefine HAVE_GSS_IOV 1
+#cmakedefine HAVE_GSS_NAME_ATTRIBUTE 1
 #cmakedefine LINUX 1
 #cmakedefine BSDBASED 1
 #cmakedefine _HAVE_GSSAPI 1

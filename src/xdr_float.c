@@ -28,7 +28,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * xdr_float.c, Generic XDR routines implementation.

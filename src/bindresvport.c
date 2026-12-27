@@ -27,7 +27,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * Copyright (c) 1987 by Sun Microsystems, Inc.

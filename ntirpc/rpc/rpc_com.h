@@ -41,7 +41,9 @@
 #ifndef _RPC_RPCCOM_H
 #define _RPC_RPCCOM_H
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /* #pragma ident "@(#)rpc_com.h 1.11 93/07/05 SMI" */
 

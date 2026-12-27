@@ -43,7 +43,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <misc/portable.h>
 
 #include <stdint.h>

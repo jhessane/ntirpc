@@ -28,7 +28,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * authunix_prot.c

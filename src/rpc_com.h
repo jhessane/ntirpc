@@ -40,7 +40,9 @@
 #ifndef _TIRPC_RPCCOM_H
 #define _TIRPC_RPCCOM_H
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <rpc/clnt.h>
 #include <rpc/svc.h>
 

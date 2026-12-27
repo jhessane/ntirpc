@@ -28,7 +28,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * auth_unix.c, Implements UNIX style authentication parameters.

@@ -62,6 +62,14 @@ if (USE_GSS)
   if(KRB5_FOUND)
     set(HAVE_KRB5 ON)
     set(_HAVE_GSSAPI ON)
+    # MIT extensions, missing from e.g. illumos libgss
+    include(CheckSymbolExists)
+    set(CMAKE_REQUIRED_LIBRARIES ${KRB5_LIBRARIES})
+    check_symbol_exists(gss_get_mic_iov
+      "gssapi/gssapi.h;gssapi/gssapi_ext.h" HAVE_GSS_IOV)
+    check_symbol_exists(gss_get_name_attribute
+      "gssapi/gssapi.h;gssapi/gssapi_ext.h" HAVE_GSS_NAME_ATTRIBUTE)
+    unset(CMAKE_REQUIRED_LIBRARIES)
   else(KRB5_FOUND)
     set(USE_GSS OFF)
   endif(KRB5_FOUND)
@@ -253,7 +261,6 @@ endif(MSVC)
 include_directories(BEFORE
   "${PROJECT_BINARY_DIR}"
   "${NTIRPC_BASE_DIR}/ntirpc/"
-  "${NTIRPC_BASE_DIR}/compat/"
   "${EXTRA_INCLUDE_DIR}"
 )
 

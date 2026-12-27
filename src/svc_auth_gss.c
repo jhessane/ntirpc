@@ -42,6 +42,12 @@
 #include <rpc/svc_auth.h>
 #include <rpc/gss_internal.h>
 #include <misc/portable.h>
+
+#ifndef setbit
+#define setbit(a, i) ((a)[(i) / CHAR_BIT] |= 1 << ((i) % CHAR_BIT))
+#define clrbit(a, i) ((a)[(i) / CHAR_BIT] &= ~(1 << ((i) % CHAR_BIT)))
+#define isset(a, i) ((a)[(i) / CHAR_BIT] & (1 << ((i) % CHAR_BIT)))
+#endif
 #ifdef USE_MONITORING
 #include "metrics_libntirpc.h"
 #endif /* USE_MONITORING */
@@ -872,6 +878,7 @@ _svcauth_gss(struct svc_req *req, bool *no_dispatch)
 
 		if (gr.gr_major == GSS_S_COMPLETE) {
 			gd->established = true;
+#ifdef HAVE_GSS_NAME_ATTRIBUTE
 			/* krb5 pac -- try all that apply */
 			gss_buffer_desc attr, display_buffer;
 
@@ -901,6 +908,7 @@ _svcauth_gss(struct svc_req *req, bool *no_dispatch)
 						   &display_buffer);
 				gd->flags |= SVC_RPC_GSS_FLAG_MSPAC;
 			}
+#endif /* HAVE_GSS_NAME_ATTRIBUTE */
 		}
 		break;
 

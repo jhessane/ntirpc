@@ -37,7 +37,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 #include <rpc/rpc.h>
 #include <rpc/xdr.h>

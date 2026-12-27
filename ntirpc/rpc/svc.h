@@ -45,7 +45,9 @@
 #ifdef USE_RPC_RDMA
 #include <assert.h>
 #endif
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <rpc/rpc_msg.h>
 #include <rpc/types.h>
 #include <rpc/work_pool.h>

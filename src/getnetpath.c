@@ -26,13 +26,17 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * Copyright (c) 1989 by Sun Microsystems, Inc.
  */
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <stdio.h>
 #include <errno.h>
 #include <netconfig.h>

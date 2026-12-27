@@ -46,7 +46,9 @@
 
 #ifndef _TIRPC_AUTH_UNIX_H
 #define _TIRPC_AUTH_UNIX_H
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /* The machine name is part of a credential; it may not exceed 255 bytes */
 #define MAX_MACHINE_NAME 255

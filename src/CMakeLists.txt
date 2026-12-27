@@ -157,6 +157,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
   set(NTIRPC_MAP_FLAG "-Wl,-M,${PROJECT_BINARY_DIR}/libntirpc.map")
   target_link_libraries(ntirpc socket nsl)
   include(illumos-map.cmake)
+  target_compile_options(ntirpc PRIVATE
+    -U sun
+  )
 else()
   set(NTIRPC_MAP_FLAG "-Wl,--version-script=${PROJECT_BINARY_DIR}/libntirpc.map")
 endif()

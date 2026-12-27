@@ -1,6 +1,6 @@
 set(map "${PROJECT_BINARY_DIR}/libntirpc.map")
 set(absent
-  __rpc_address_set_length __rpc_nconf2fd __rpc_nconf2fd_flags _authenticate
+  _gss_authenticate __rpc_address_set_length __rpc_nconf2fd __rpc_nconf2fd_flags _authenticate
   cbc_crypt clnt_tli_create endrpcent getrpcbyname getrpcbynumber getrpcent
   setrpcent svc_rqst_evchan_unreg svc_rqst_thrd_run xdrstdio_create)
 if(NOT USE_GSS)
@@ -25,4 +25,5 @@ foreach(sym IN LISTS absent)
 endforeach()
 
 string(REGEX REPLACE "NTIRPC_PRIVATE[ \t]*{[^}]*};" "" content "${content}")
+string(REPLACE " _null_auth;" " ntirpc_null_auth;" content "${content}")
 file(WRITE "${map}" "${content}")

@@ -31,7 +31,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * rpc_generic.c, Miscl routines for RPC.

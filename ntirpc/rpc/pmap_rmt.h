@@ -42,7 +42,9 @@
 
 #ifndef _RPC_PMAP_RMT_H
 #define _RPC_PMAP_RMT_H
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 struct rmtcallargs {
 	xdrproc_t xdr_args;

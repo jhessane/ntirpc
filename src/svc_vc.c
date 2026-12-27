@@ -36,7 +36,9 @@
  * a tcp rendezvouser (a listner and connection establisher)
  * and a record/tcp stream.
  */
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <sys/socket.h>
 #ifdef RPC_VSOCK
 #include <linux/vm_sockets.h>

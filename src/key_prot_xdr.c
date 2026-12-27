@@ -33,7 +33,9 @@
  */
 /* Copyright (c)  1990, 1991 Sun Microsystems, Inc. */
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * Compiled from key_prot.x using rpcgen.

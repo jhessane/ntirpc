@@ -107,8 +107,16 @@ IF(KRB5_FOUND)
       ENDIF("${flag}" MATCHES "^-L")
     ENDFOREACH(flag)
 
-    # add gssapi_krb5 (MIT)
-    SET(KRB5_LIBRARY_NAMES ${KRB5_LIBRARY_NAMES} "gssapi_krb5")
+    # add gssapi_krb5 (MIT), unless krb5-config already named the native
+    # GSS-API library (illumos/Solaris use -lgss and have no gssapi_krb5)
+    IF(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+      LIST(REMOVE_ITEM KRB5_LIBRARY_NAMES "gss" "gssapi_krb5")
+      LIST(APPEND KRB5_LIBRARY_NAMES "gss")
+    ENDIF()
+    LIST(FIND KRB5_LIBRARY_NAMES "gss" KRB5_NATIVE_GSS)
+    IF(KRB5_NATIVE_GSS EQUAL -1)
+      SET(KRB5_LIBRARY_NAMES ${KRB5_LIBRARY_NAMES} "gssapi_krb5")
+    ENDIF()
 
     # Search for each library needed using the directories given.
     FOREACH(name ${KRB5_LIBRARY_NAMES})

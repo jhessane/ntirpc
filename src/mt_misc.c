@@ -1,6 +1,8 @@
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <pthread.h>
 #include <reentrant.h>
 #include <rpc/rpc.h>

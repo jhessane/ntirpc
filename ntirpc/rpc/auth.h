@@ -51,7 +51,9 @@
 #include <rpc/rpc_err.h>
 #include <misc/abstract_atomic.h>
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #if !defined(_WIN32)
 #include <sys/socket.h>
 #endif
@@ -220,6 +222,10 @@ static inline int auth_put(AUTH *auth)
 					xfunc, xwhere))
 
 __BEGIN_DECLS
+#ifdef __sun
+/* libnsl exports a different _null_auth */
+#define _null_auth ntirpc_null_auth
+#endif
 extern struct opaque_auth _null_auth;
 __END_DECLS
 /*

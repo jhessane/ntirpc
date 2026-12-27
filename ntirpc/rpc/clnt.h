@@ -56,7 +56,9 @@
 #include <rpc/auth.h>
 #include "reentrant.h"
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <netconfig.h>
 #if !defined(_WIN32)
 #include <sys/un.h>

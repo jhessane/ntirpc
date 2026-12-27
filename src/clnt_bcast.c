@@ -30,7 +30,9 @@
  * Copyright (c) 1986-1991 by Sun Microsystems Inc.
  */
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * clnt_bcast.c

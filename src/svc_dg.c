@@ -45,7 +45,9 @@
 /*
  * svc_dg.c, Server side for connectionless RPC.
  */
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/param.h>

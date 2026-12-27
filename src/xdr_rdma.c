@@ -28,7 +28,9 @@
  */
 
 #include "config.h"
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 #include "namespace.h"
 #include <sys/types.h>

@@ -190,6 +190,7 @@ gss_log_error(char *m, OM_uint32 maj_stat, OM_uint32 min_stat)
 	gss_release_buffer(&min, &msg2);
 }
 
+#ifdef HAVE_GSS_IOV
 void show_gss_xdr_iov(gss_iov_buffer_desc *gss_iov, int gss_count,
 		      xdr_vio *xdr_iov, int xdr_count, const char *desc)
 {
@@ -1064,6 +1065,200 @@ out:
 
 	return (xdr_stat);
 }
+#else /* !HAVE_GSS_IOV */
+
+/*
+ * GSS-API implementations without the IOV extensions (e.g. illumos libgss)
+ * only take contiguous buffers, so the data is copied.  The wire format
+ * is the same.
+ */
+
+/* Copy len bytes starting at pos of an encode stream into buf */
+static bool
+xdr_rpc_gss_gather(XDR *xdrs, u_int pos, u_int len, char *buf)
+{
+	int i, count = XDR_IOVCOUNT(xdrs, pos, len);
+	xdr_vio *iov;
+	bool result;
+
+	if (count <= 0)
+		return (FALSE);
+
+	iov = mem_zalloc(count * sizeof(*iov));
+	result = XDR_FILLBUFS(xdrs, pos, iov, len);
+
+	for (i = 0; result && i < count; i++) {
+		memcpy(buf, iov[i].vio_head, iov[i].vio_length);
+		buf += iov[i].vio_length;
+	}
+
+	mem_free(iov, count * sizeof(*iov));
+	return (result);
+}
+
+bool
+xdr_rpc_gss_wrap(XDR *xdrs, xdrproc_t xdr_func, void *xdr_ptr,
+		 gss_ctx_id_t ctx, gss_qop_t qop, rpc_gss_svc_t svc, u_int seq)
+{
+	gss_buffer_desc databuf, outbuf = { 0, NULL };
+	OM_uint32 maj_stat, min_stat;
+	u_int start, end, databuflen;
+	int conf_state = 0;
+	bool xdr_stat = FALSE;
+
+	if (svc != RPCSEC_GSS_SVC_PRIVACY &&
+	    svc != RPCSEC_GSS_SVC_INTEGRITY)
+		return (FALSE);
+
+	/* Placeholder for the databody length */
+	start = XDR_GETPOS(xdrs);
+	if (!XDR_PUTUINT32(xdrs, 0))
+		return (FALSE);
+
+	/* Marshal rpc_gss_data_t (sequence number + arguments). */
+	if (!XDR_PUTUINT32(xdrs, seq) || !(*xdr_func) (xdrs, xdr_ptr))
+		return (FALSE);
+
+	end = XDR_GETPOS(xdrs);
+	databuflen = end - start - 4;
+
+	databuf.length = databuflen;
+	databuf.value = mem_alloc(databuflen);
+
+	if (!xdr_rpc_gss_gather(xdrs, start + 4, databuflen, databuf.value))
+		goto out;
+
+	if (svc == RPCSEC_GSS_SVC_INTEGRITY) {
+		maj_stat = gss_get_mic(&min_stat, ctx, qop, &databuf, &outbuf);
+		if (maj_stat != GSS_S_COMPLETE) {
+			gss_log_status("gss_get_mic", maj_stat, min_stat);
+			goto out;
+		}
+
+		/* databody length, then the MIC after the data */
+		xdr_stat = XDR_SETPOS(xdrs, start)
+			&& XDR_PUTUINT32(xdrs, databuflen)
+			&& XDR_SETPOS(xdrs, end);
+	} else {
+		maj_stat = gss_wrap(&min_stat, ctx, TRUE, qop, &databuf,
+				    &conf_state, &outbuf);
+		if (maj_stat != GSS_S_COMPLETE) {
+			gss_log_status("gss_wrap", maj_stat, min_stat);
+			goto out;
+		}
+
+		/* the wrap token replaces the clear text */
+		xdr_stat = conf_state && XDR_SETPOS(xdrs, start);
+	}
+
+	if (xdr_stat)
+		xdr_stat = xdr_rpc_gss_encode(xdrs, &outbuf,
+					outbuf.length + RPC_SLACK_SPACE);
+
+out:
+	gss_release_buffer(&min_stat, &outbuf);
+	mem_free(databuf.value, databuflen);
+	return (xdr_stat);
+}
+
+/* Read a counted opaque, which may span several segments, into buf */
+static bool
+xdr_rpc_gss_read(XDR *xdrs, gss_buffer_t buf)
+{
+	uint32_t len;
+
+	/* XDR_IOVCOUNT rejects lengths larger than the message */
+	if (!XDR_GETUINT32(xdrs, &len) || len == 0 ||
+	    XDR_IOVCOUNT(xdrs, XDR_GETPOS(xdrs), len) < 0)
+		return (FALSE);
+
+	buf->length = len;
+	buf->value = mem_alloc(len);
+
+	return (xdr_opaque_decode(xdrs, buf->value, len));
+}
+
+bool
+xdr_rpc_gss_unwrap(XDR *xdrs, xdrproc_t xdr_func, void *xdr_ptr,
+		   gss_ctx_id_t ctx, gss_qop_t qop, rpc_gss_svc_t svc,
+		   u_int seq, checksum_func_t checksum_func, void *priv)
+{
+	XDR tmpxdrs, *usexdrs = xdrs;
+	gss_buffer_desc databuf = { 0, NULL };
+	gss_buffer_desc token = { 0, NULL };
+	gss_buffer_desc clear = { 0, NULL };
+	OM_uint32 maj_stat, min_stat;
+	gss_qop_t qop_state;
+	u_int data_start;
+	uint32_t seq_num;
+	int conf_state = 0;
+	bool xdr_stat = FALSE;
+
+	if (svc != RPCSEC_GSS_SVC_PRIVACY &&
+	    svc != RPCSEC_GSS_SVC_INTEGRITY)
+		return (FALSE);
+
+	if (xdr_func == (xdrproc_t) xdr_void || xdr_ptr == NULL)
+		return (TRUE);
+
+	if (svc == RPCSEC_GSS_SVC_INTEGRITY) {
+		/* the position of the data, past its length word */
+		data_start = XDR_GETPOS(xdrs) + 4;
+
+		if (!xdr_rpc_gss_read(xdrs, &databuf) ||
+		    !xdr_rpc_gss_read(xdrs, &token))
+			goto out;
+
+		maj_stat = gss_verify_mic(&min_stat, ctx, &databuf, &token,
+					  &qop_state);
+		if (maj_stat != GSS_S_COMPLETE || qop_state != qop) {
+			gss_log_status("gss_verify_mic", maj_stat, min_stat);
+			goto out;
+		}
+
+		/* verified, decode from the original stream */
+		if (!XDR_SETPOS(xdrs, data_start))
+			goto out;
+	} else {
+		if (!xdr_rpc_gss_read(xdrs, &token))
+			goto out;
+
+		maj_stat = gss_unwrap(&min_stat, ctx, &token, &clear,
+				      &conf_state, &qop_state);
+		if (maj_stat != GSS_S_COMPLETE || qop_state != qop ||
+		    !conf_state) {
+			gss_log_status("gss_unwrap", maj_stat, min_stat);
+			goto out;
+		}
+
+		xdrmem_create(&tmpxdrs, clear.value, clear.length, XDR_DECODE);
+		usexdrs = &tmpxdrs;
+	}
+
+	if (checksum_func != NULL)
+		checksum_func(priv, usexdrs->x_data, xdr_size_inline(usexdrs));
+
+	xdr_stat = (XDR_GETUINT32(usexdrs, &seq_num)
+		    && (*xdr_func) (usexdrs, xdr_ptr));
+
+	if (usexdrs == &tmpxdrs)
+		XDR_DESTROY(&tmpxdrs);
+
+	if (xdr_stat && seq_num != seq) {
+		__warnx(TIRPC_DEBUG_FLAG_RPCSEC_GSS,
+			"%s() wrong sequence number in databody", __func__);
+		xdr_stat = FALSE;
+	}
+
+out:
+	gss_release_buffer(&min_stat, &clear);
+	if (token.value)
+		mem_free(token.value, token.length);
+	if (databuf.value)
+		mem_free(databuf.value, databuf.length);
+	return (xdr_stat);
+}
+#endif /* HAVE_GSS_IOV */
 
 #ifdef DEBUG
 #include <ctype.h>

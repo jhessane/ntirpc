@@ -42,7 +42,9 @@
 #ifndef _TIRPC_XDR_H
 #define _TIRPC_XDR_H
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 #include <misc/stdio.h>
 #include <stdbool.h>
 #if !defined(_WIN32)

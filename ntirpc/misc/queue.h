@@ -40,7 +40,9 @@
 #define _SYS_QUEUE_H_
 #endif
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 
 /*
  * This file defines four types of data structures: singly-linked lists,

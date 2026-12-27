@@ -188,7 +188,9 @@ extern int kqueue_del_filteropts(int filt);
 
 #else				/* !_KERNEL */
 
+#ifndef __sun
 #include <sys/cdefs.h>
+#endif /* __sun */
 struct timespec;
 
 __BEGIN_DECLS int kqueue(void);
