@@ -37,13 +37,16 @@
 #include <misc/queue.h>
 #include <misc/abstract_atomic.h>
 #include <intrinsic.h>
+#include <limits.h>
 
 #ifdef HAVE_HEIMDAL
 #include <gssapi.h>
 #define gss_nt_service_name GSS_C_NT_HOSTBASED_SERVICE
 #else
 #include <gssapi/gssapi.h>
+#ifndef __sun
 #include <gssapi/gssapi_generic.h>
+#endif
 #include <gssapi/gssapi_ext.h>
 #endif
 #include <rpc/auth_gss.h>
